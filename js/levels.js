@@ -85,6 +85,97 @@ window.EclipseLevels = (() => {
       }
     },
 
+    2: {
+      id: 2,
+      code: "LEVEL 2",
+      name: "The Celestial Alignment",
+      fullTitle: "Level 2 – The Celestial Alignment",
+      difficulty: "Medium – Advanced Challenge",
+      chamberScale: "grand",
+      parTimeSeconds: 85,
+      masterClock: {
+        nx: 0.5,
+        ny: 0.2,
+        beatDuration: 2.05 // faster master chronograph cadence
+      },
+      beam: {
+        cx: 0.5,
+        cy: 0.75,
+        lengthRatio: 0.45, // longer tilting beam
+        maxSafeAngleDeg: 21,
+        criticalAngleDeg: 28,
+        gravity: 265,
+        controlTorque: 3.45,
+        damping: 2.75,
+        crystalMassTorque: 1.8,
+        friction: 0.42,
+        shadowGustStrength: 0.38,
+        equilibriumAssist: 0.42
+      },
+      balconies: [
+        { nx: 0.19, ny: 0.48, widthRatio: 0.18 },
+        { nx: 0.5, ny: 0.46, widthRatio: 0.19 },
+        { nx: 0.81, ny: 0.48, widthRatio: 0.18 }
+      ],
+      relays: [
+        {
+          id: "R1",
+          name: "Western Astrolabe",
+          nx: 0.19,
+          ny: 0.43,
+          cadence: 1,
+          initialDialOffset: 0.42,
+          greenTolerance: 0.075,
+          yellowTolerance: 0.17,
+          chargeRate: 0.45,
+          drainRate: 0.18
+        },
+        {
+          id: "R2",
+          name: "Zenith Meridian",
+          nx: 0.5,
+          ny: 0.41,
+          cadence: 1.5, // staggered harmonic cadence
+          initialDialOffset: -0.36,
+          greenTolerance: 0.075,
+          yellowTolerance: 0.17,
+          chargeRate: 0.45,
+          drainRate: 0.18
+        },
+        {
+          id: "R3",
+          name: "Eastern Conduit",
+          nx: 0.81,
+          ny: 0.43,
+          cadence: 2, // double beat cadence
+          initialDialOffset: 0.29,
+          greenTolerance: 0.075,
+          yellowTolerance: 0.17,
+          chargeRate: 0.45,
+          drainRate: 0.18
+        }
+      ],
+      // Interconnected 3-balcony mechanical pathways
+      connections: [
+        { from: 0, to: 1 },
+        { from: 1, to: 2 },
+        { from: 0, to: "clock" },
+        { from: 1, to: "clock" },
+        { from: 2, to: "clock" }
+      ],
+      shadow: {
+        centerX: 0.5,
+        centerY: 0.43,
+        rx: 0.37,
+        ry: 0.14,
+        speed: 0.52, // faster figure-8 shadow sweep
+        umbraRadiusRatio: 0.075,
+        penumbraRadiusRatio: 0.175,
+        figureEight: true,
+        initialAngle: -Math.PI * 0.4,
+        penumbraDriftRate: 0.078
+      }
+    }
   });
 
   function getLevel(levelId) {
