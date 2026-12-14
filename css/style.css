@@ -336,3 +336,95 @@ body {
   border-color: rgba(85, 223, 255, 0.45);
 }
 
+/* ==========================================================================
+   Level Selection Cards
+   ========================================================================== */
+
+.level-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 18px;
+  margin-bottom: 22px;
+  text-align: left;
+}
+
+.level-card {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  padding: 20px;
+  border-radius: 14px;
+  background: linear-gradient(155deg, rgba(25, 26, 72, 0.86) 0%, rgba(9, 14, 42, 0.95) 100%);
+  border: 1px solid rgba(255, 209, 102, 0.36);
+  transition: transform 0.2s var(--ease), border-color 0.2s var(--ease);
+}
+
+.level-card.unlocked:hover {
+  transform: translateY(-3px);
+  border-color: var(--sunlight-gold);
+}
+
+.level-card.locked {
+  border-color: rgba(155, 167, 209, 0.22);
+  opacity: 0.78;
+}
+
+.level-card-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+
+.level-tag {
+  font-size: 0.72rem;
+  font-weight: 700;
+  letter-spacing: 0.16em;
+  color: var(--cyan-glow);
+}
+
+.status-pill {
+  padding: 2px 10px;
+  border-radius: 999px;
+  font-size: 0.7rem;
+  font-weight: 700;
+  text-transform: uppercase;
+}
+
+.status-unlocked {
+  background: rgba(77, 245, 163, 0.16);
+  color: var(--sync-green);
+  border: 1px solid rgba(77, 245, 163, 0.5);
+}
+
+.status-locked {
+  background: rgba(255, 77, 90, 0.16);
+  color: #FF9EA6;
+  border: 1px solid rgba(255, 77, 90, 0.45);
+}
+
+.level-name {
+  font-family: var(--font-display);
+  font-size: 1.15rem;
+  color: var(--sunlight-gold);
+}
+
+.level-difficulty {
+  font-size: 0.82rem;
+  color: var(--text-muted);
+}
+
+.level-details {
+  list-style: disc inside;
+  font-size: 0.84rem;
+  line-height: 1.55;
+  color: var(--soft-white);
+  margin-bottom: 4px;
+}
+
+.level-best {
+  font-family: var(--font-mono);
+  font-size: 0.82rem;
+  color: var(--cyan-glow);
+  margin-top: auto;
+}
+
