@@ -116,6 +116,157 @@ window.EclipseUI = (() => {
             : "Best Score: —";
       });
     }
+
+    buildRelayPanel(relays, onSelect, onNudge) {
+      const container = document.getElementById("hud-relay-list");
+      if (!container) return;
+      container.innerHTML = "";
+
+      this.relayCards = relays.map((relay, index) => {
+        const card = document.createElement("div");
+        card.className = "relay-card status-red";
+        card.innerHTML = `
+          <div class="relay-card-head">
+            <span><span class="relay-dot"></span><strong>${relay.id}</strong> &middot; ${relay.name}</span>
+            <span class="relay-pct">0%</span>
+          </div>
+          <div class="relay-meta-row">
+            <span class="relay-shadow-tag">Clear</span>
+            <span class="relay-cadence">Cadence ${relay.cadence}x</span>
+          </div>
+        `;
+
+        card.addEventListener("click", () => {
+          if (typeof onSelect === "function") onSelect(index);
+        });
+
+        // Quick +/- fine-tune buttons for keyboard/mouse-button accessibility
+        const btnRow = document.createElement("div");
+        btnRow.className = "relay-meta-row";
+        const btnLeft = document.createElement("button");
+        btnLeft.type = "button";
+        btnLeft.className = "btn btn-hud";
+        btnLeft.textContent = "⟲ Dial";
+        btnLeft.addEventListener("click", (e) => {
+          e.stopPropagation();
+          if (typeof onNudge === "function") onNudge(index, -0.04);
+        });
+
+        const btnRight = document.createElement("button");
+        btnRight.type = "button";
+        btnRight.className = "btn btn-hud";
+        btnRight.textContent = "Dial ⟳";
+        btnRight.addEventListener("click", (e) => {
+          e.stopPropagation();
+          if (typeof onNudge === "function") onNudge(index, 0.04);
+        });
+
+        btnRow.appendChild(btnLeft);
+        btnRow.appendChild(btnRight);
+        card.appendChild(btnRow);
+
+        container.appendChild(card);
+        return card;
+      });
+    }
+
+    updateHUD(levelConfig, relayManager, physics, shadowSystem, elapsedTime, currentScore) {
+      const levelEl = document.getElementById("hud-level");
+      if (levelEl) levelEl.textContent = levelConfig.fullTitle;
+
+      const timerEl = document.getElementById("hud-timer");
+      if (timerEl) timerEl.textContent = this.formatTime(elapsedTime);
+
+      const scoreEl = document.getElementById("hud-score");
+      if (scoreEl) scoreEl.textContent = String(currentScore);
+
+      // Master clock beat pulse
+      const beatDot = document.getElementById("hud-beat-dot");
+      const beatText = document.getElementById("hud-beat-status");
+      if (beatDot) beatDot.classList.toggle("pulse", relayManager.beatPulse > 0.45);
+      if (beatText) {
+        const beatNum = String((relayManager.beatCount % 99) + 1).padStart(2, "0");
+        beatText.textContent = `Beat ${beatNum} • ${Math.round(relayManager.masterPhase * 100)}%`;
+      }
+
+      // Sync progress
+      const synced = relayManager.getSyncedCount();
+      const total = relayManager.relays.length;
+      const syncText = document.getElementById("hud-sync-progress");
+      const syncBar = document.getElementById("hud-sync-bar");
+      if (syncText) syncText.textContent = `${synced} / ${total}`;
+      if (syncBar) syncBar.style.width = `${(synced / total) * 100}%`;
+
+      // Crystal stability & beam tilt
+      const stabEl = document.getElementById("hud-crystal-stability");
+      const stabBar = document.getElementById("hud-crystal-bar");
+      const warnBanner = document.getElementById("hud-crystal-warning");
+      const tiltEl = document.getElementById("hud-beam-tilt");
+
+      const stab = physics.stabilityPct;
+      if (stabEl) {
+        stabEl.textContent = `${stab}%`;
+        stabEl.className =
+          stab >= 60
+            ? "stat-value stability-safe"
+            : stab >= 30
+            ? "stat-value stability-caution"
+            : "stat-value stability-danger";
+      }
+      if (stabBar) stabBar.style.width = `${stab}%`;
+      if (warnBanner) warnBanner.classList.toggle("hidden", !physics.inWarning || !physics.isAttached);
+      if (tiltEl) tiltEl.textContent = `${physics.getAngleDegrees().toFixed(1)}°`;
+
+      // Shadow field summary
+      const shadowEl = document.getElementById("hud-shadow-info");
+      if (shadowEl) {
+        const hasUmbra = relayManager.relays.some((r) => r.shadowState === "umbra");
+        const hasPenumbra = relayManager.relays.some((r) => r.shadowState === "penumbra");
+        shadowEl.textContent = hasUmbra
+          ? "Umbra Blocking"
+          : hasPenumbra
+          ? "Penumbra Drift"
+          : "Clear";
+      }
+
+      // Final mechanism ready prompt
+      const mechBtn = document.getElementById("btn-activate-mechanism");
+      if (mechBtn) {
+        mechBtn.classList.toggle(
+          "hidden",
+          !relayManager.mechanismReady || relayManager.mechanismActivated
+        );
+      }
+
+      // Individual relay cards
+      relayManager.relays.forEach((relay, idx) => {
+        const card = this.relayCards[idx];
+        if (!card) return;
+        card.className = `relay-card status-${relay.statusColor}${
+          idx === relayManager.selectedIndex ? " selected" : ""
+        }`;
+
+        const pctEl = card.querySelector(".relay-pct");
+        if (pctEl) {
+          pctEl.textContent = relay.synchronized
+            ? "SYNC"
+            : relay.blockedByUmbra
+            ? "BLOCKED"
+            : `${Math.round(relay.resonance * 100)}%`;
+        }
+
+        const shadowTag = card.querySelector(".relay-shadow-tag");
+        if (shadowTag) {
+          shadowTag.className = `relay-shadow-tag ${relay.shadowState}`;
+          shadowTag.textContent =
+            relay.shadowState === "umbra"
+              ? "Umbra (Blocked)"
+              : relay.shadowState === "penumbra"
+              ? "Penumbra (Drift)"
+              : "Clear";
+        }
+      });
+    }
   }
 
   return {
