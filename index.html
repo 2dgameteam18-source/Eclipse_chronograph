@@ -49,6 +49,61 @@
       </main>
     </section>
 
+    <!-- =================================================================== -->
+    <!-- B. LEVEL SELECTION                                                  -->
+    <!-- =================================================================== -->
+    <section id="screen-level-select" class="screen screen-overlay" aria-labelledby="level-select-heading">
+      <div class="panel level-select-panel">
+        <header class="panel-header">
+          <span class="eyebrow">OBSERVATORY CHAMBERS</span>
+          <h2 id="level-select-heading" class="panel-title">LEVEL SELECTION</h2>
+          <p class="panel-subtitle">Complete Level 1 to unlock The Celestial Alignment in Level 2.</p>
+        </header>
+
+        <div class="level-grid">
+          <!-- Level 1 Card -->
+          <article id="level-card-1" class="level-card unlocked" data-level="1">
+            <div class="level-card-header">
+              <span class="level-tag">LEVEL 1</span>
+              <span id="level-1-badge" class="status-pill status-unlocked">Unlocked</span>
+            </div>
+            <h3 class="level-name">The First Eclipse – Level 1</h3>
+            <p class="level-difficulty">Difficulty: Medium &ndash; Beginner Introduction</p>
+            <ul class="level-details">
+              <li>Smaller Observatory Chamber</li>
+              <li>2 Relay Stations &bull; 1 Master Chronograph</li>
+              <li>1 Tilting Beam &bull; 1 Fragile Crystal</li>
+              <li>Slowly Moving Penumbra &amp; Umbra Zones</li>
+            </ul>
+            <div id="level-1-best" class="level-best">Best Score: &mdash;</div>
+            <button id="btn-start-level-1" class="btn btn-primary" type="button">Start Level 1</button>
+          </article>
+
+          <!-- Level 2 Card -->
+          <article id="level-card-2" class="level-card locked" data-level="2">
+            <div class="level-card-header">
+              <span class="level-tag">LEVEL 2</span>
+              <span id="level-2-badge" class="status-pill status-locked">Locked</span>
+            </div>
+            <h3 class="level-name">The Celestial Alignment – Level 2</h3>
+            <p class="level-difficulty">Difficulty: Medium &ndash; Advanced Challenge</p>
+            <ul class="level-details">
+              <li>3 Interconnected Balconies</li>
+              <li>3 Staggered Relay Stations &bull; 1 Master Clock</li>
+              <li>Longer Tilting Beam &bull; Stricter Physics</li>
+              <li>Faster Moving Umbra &amp; Penumbra Zones</li>
+            </ul>
+            <div id="level-2-best" class="level-best">Best Score: &mdash;</div>
+            <button id="btn-start-level-2" class="btn btn-primary" type="button" disabled>Locked &mdash; Complete Level 1</button>
+          </article>
+        </div>
+
+        <footer class="panel-footer">
+          <button id="btn-level-select-back" class="btn btn-ghost" type="button">Main Menu</button>
+        </footer>
+      </div>
+    </section>
+
   </div>
 </body>
 </html>
