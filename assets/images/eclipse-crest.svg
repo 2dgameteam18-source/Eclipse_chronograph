@@ -15,4 +15,6 @@
   <circle cx="64" cy="64" r="48" fill="none" stroke="url(#gold)" stroke-width="2.5" stroke-dasharray="6 4"/>
   <circle cx="64" cy="64" r="36" fill="none" stroke="url(#gold)" stroke-width="1.5"/>
   <circle cx="64" cy="64" r="24" fill="#080a16" stroke="#ffd97d" stroke-width="2.5"/>
+  <path d="M64 10 L67 20 L61 20 Z M64 118 L67 108 L61 108 Z M10 64 L20 67 L20 61 Z M118 64 L108 67 L108 61 Z" fill="url(#gold)"/>
+  <polygon points="64,46 72,64 64,82 56,64" fill="#7be0ff" stroke="#d8f6ff" stroke-width="1.5"/>
 </svg>
