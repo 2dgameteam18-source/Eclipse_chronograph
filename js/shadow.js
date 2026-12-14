@@ -1,0 +1,63 @@
+/**
+ * shadow.js
+ * Manages the moving Umbra and Penumbra solar shadow system.
+ * - Umbra: Complete darkness core; blocks/disables covered relay stations.
+ * - Penumbra: Partially illuminated outer region; introduces timing drift & slows lock speed.
+ */
+
+window.EclipseShadow = (() => {
+  "use strict";
+
+  class ShadowSystem {
+    constructor(shadowConfig, width, height) {
+      this.config = shadowConfig;
+      this.width = width;
+      this.height = height;
+      this.angle = shadowConfig.initialAngle || 0;
+      this.x = width * 0.5;
+      this.y = height * 0.43;
+      this.prevX = this.x;
+      this.vx = 0;
+      this.umbraRadius = 48;
+      this.penumbraRadius = 115;
+
+      this.resize(width, height);
+      this._updatePosition(0);
+    }
+
+    resize(width, height) {
+      this.width = Math.max(320, width);
+      this.height = Math.max(240, height);
+      const base = Math.min(this.width, this.height);
+      this.umbraRadius = Math.max(34, base * this.config.umbraRadiusRatio);
+      this.penumbraRadius = Math.max(82, base * this.config.penumbraRadiusRatio);
+    }
+
+    _updatePosition(dt) {
+      this.prevX = this.x;
+      const cx = this.config.centerX * this.width;
+      const cy = this.config.centerY * this.height;
+      const rx = this.config.rx * this.width;
+      const ry = this.config.ry * this.height;
+
+      if (this.config.figureEight) {
+        this.x = cx + Math.sin(this.angle) * rx;
+        this.y = cy + Math.sin(this.angle * 2) * ry * 0.72;
+      } else {
+        this.x = cx + Math.cos(this.angle) * rx;
+        this.y = cy + Math.sin(this.angle) * ry;
+      }
+
+      this.vx = dt > 0 ? (this.x - this.prevX) / dt : 0;
+    }
+
+    update(dt) {
+      this.angle += this.config.speed * dt;
+      this._updatePosition(dt);
+    }
+  }
+
+  return {
+    ShadowSystem
+  };
+})();
