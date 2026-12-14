@@ -263,6 +263,254 @@ window.EclipseRelay = (() => {
 
       this.mechanismReady = this.areAllSynchronized();
     }
+
+    render(ctx) {
+      this._renderConnections(ctx);
+      this._renderMasterClock(ctx);
+      this.relays.forEach((relay) => this._renderRelay(ctx, relay));
+    }
+
+    _renderConnections(ctx) {
+      const mc = this.masterClockPos;
+      ctx.save();
+
+      (this.config.connections || []).forEach((conn) => {
+        const fromRelay = this.relays[conn.from];
+        if (!fromRelay) return;
+
+        let tx;
+        let ty;
+        let active;
+
+        if (conn.to === "clock") {
+          tx = mc.x;
+          ty = mc.y;
+          active = fromRelay.synchronized;
+        } else {
+          const toRelay = this.relays[conn.to];
+          if (!toRelay) return;
+          tx = toRelay.x;
+          ty = toRelay.y;
+          active = fromRelay.synchronized && toRelay.synchronized;
+        }
+
+        // Conduit tube
+        ctx.strokeStyle = active ? "rgba(77, 245, 163, 0.78)" : "rgba(255, 209, 102, 0.2)";
+        ctx.lineWidth = active ? 3.5 : 2;
+        ctx.beginPath();
+        ctx.moveTo(fromRelay.x, fromRelay.y);
+        ctx.lineTo(tx, ty);
+        ctx.stroke();
+
+        // Traveling light pulse along synchronized conduits
+        if (active) {
+          const t = (this.masterPhase * 2) % 1;
+          const px = fromRelay.x + (tx - fromRelay.x) * t;
+          const py = fromRelay.y + (ty - fromRelay.y) * t;
+          ctx.fillStyle = "#55DFFF";
+          ctx.beginPath();
+          ctx.arc(px, py, 4, 0, Math.PI * 2);
+          ctx.fill();
+        }
+      });
+
+      ctx.restore();
+    }
+
+    _renderMasterClock(ctx) {
+      const { x, y, radius } = this.masterClockPos;
+      const ready = this.mechanismReady;
+      const activated = this.mechanismActivated;
+
+      ctx.save();
+      ctx.translate(x, y);
+
+      // Expanding beat pulse ring
+      if (this.beatPulse > 0.02) {
+        const pulseR = radius + (1 - this.beatPulse) * 34;
+        ctx.strokeStyle = ready
+          ? `rgba(77, 245, 163, ${this.beatPulse * 0.7})`
+          : `rgba(255, 209, 102, ${this.beatPulse * 0.55})`;
+        ctx.lineWidth = 2.4;
+        ctx.beginPath();
+        ctx.arc(0, 0, pulseR, 0, Math.PI * 2);
+        ctx.stroke();
+      }
+
+      // Ready glow halo
+      if (ready) {
+        const readyGrad = ctx.createRadialGradient(0, 0, radius * 0.5, 0, 0, radius * 1.75);
+        readyGrad.addColorStop(0, activated ? "rgba(85, 223, 255, 0.55)" : "rgba(77, 245, 163, 0.4)");
+        readyGrad.addColorStop(1, "rgba(77, 245, 163, 0)");
+        ctx.fillStyle = readyGrad;
+        ctx.beginPath();
+        ctx.arc(0, 0, radius * 1.75, 0, Math.PI * 2);
+        ctx.fill();
+      }
+
+      // Clock body
+      const bodyGrad = ctx.createRadialGradient(0, 0, 5, 0, 0, radius);
+      bodyGrad.addColorStop(0, "#241957");
+      bodyGrad.addColorStop(0.75, "#11163E");
+      bodyGrad.addColorStop(1, "#070B24");
+      ctx.fillStyle = bodyGrad;
+      ctx.beginPath();
+      ctx.arc(0, 0, radius, 0, Math.PI * 2);
+      ctx.fill();
+
+      ctx.strokeStyle = ready ? "#4DF5A3" : "#FFD166";
+      ctx.lineWidth = ready ? 3 : 2.2;
+      ctx.beginPath();
+      ctx.arc(0, 0, radius, 0, Math.PI * 2);
+      ctx.stroke();
+
+      // 12 o'clock Master Beat Notch
+      ctx.fillStyle = "#55DFFF";
+      ctx.beginPath();
+      ctx.moveTo(0, -radius - 7);
+      ctx.lineTo(6, -radius + 4);
+      ctx.lineTo(-6, -radius + 4);
+      ctx.closePath();
+      ctx.fill();
+
+      // Dial ticks
+      for (let i = 0; i < 12; i += 1) {
+        const a = (i / 12) * Math.PI * 2 - Math.PI / 2;
+        ctx.strokeStyle = i === 0 ? "#55DFFF" : "rgba(255, 209, 102, 0.65)";
+        ctx.lineWidth = i % 3 === 0 ? 2 : 1;
+        ctx.beginPath();
+        ctx.moveTo(Math.cos(a) * radius * 0.78, Math.sin(a) * radius * 0.78);
+        ctx.lineTo(Math.cos(a) * radius * 0.92, Math.sin(a) * radius * 0.92);
+        ctx.stroke();
+      }
+
+      // Rotating Master Sweep Hand
+      const sweepAngle = this.masterPhase * Math.PI * 2 - Math.PI / 2;
+      ctx.strokeStyle = "#55DFFF";
+      ctx.lineWidth = 2.4;
+      ctx.lineCap = "round";
+      ctx.beginPath();
+      ctx.moveTo(0, 0);
+      ctx.lineTo(Math.cos(sweepAngle) * radius * 0.74, Math.sin(sweepAngle) * radius * 0.74);
+      ctx.stroke();
+
+      // Center core
+      ctx.fillStyle = ready ? "#4DF5A3" : "#FFD166";
+      ctx.beginPath();
+      ctx.arc(0, 0, 6, 0, Math.PI * 2);
+      ctx.fill();
+
+      ctx.fillStyle = "#F4F7FF";
+      ctx.font = "700 10px Consolas, monospace";
+      ctx.textAlign = "center";
+      ctx.fillText(ready ? "CLICK / SPACE TO ACTIVATE" : "MASTER CHRONOGRAPH", 0, radius + 16);
+
+      ctx.restore();
+    }
+
+    _renderRelay(ctx, relay) {
+      const r = relay.radius;
+      const isSelected = relay.index === this.selectedIndex;
+      const statusHex =
+        relay.statusColor === "green"
+          ? "#4DF5A3"
+          : relay.statusColor === "yellow"
+          ? "#FFD166"
+          : "#FF4D5A";
+
+      ctx.save();
+      ctx.translate(relay.x, relay.y);
+
+      // Selected ring
+      if (isSelected) {
+        ctx.strokeStyle = "rgba(85, 223, 255, 0.7)";
+        ctx.lineWidth = 2;
+        ctx.beginPath();
+        ctx.arc(0, 0, r + 11, 0, Math.PI * 2);
+        ctx.stroke();
+      }
+
+      // Resonance progress arc around outer edge
+      if (relay.resonance > 0.01) {
+        ctx.strokeStyle = relay.synchronized ? "#4DF5A3" : statusHex;
+        ctx.lineWidth = 4;
+        ctx.beginPath();
+        ctx.arc(0, 0, r + 6, -Math.PI / 2, -Math.PI / 2 + relay.resonance * Math.PI * 2);
+        ctx.stroke();
+      }
+
+      // Dial body
+      const discGrad = ctx.createRadialGradient(0, 0, 4, 0, 0, r);
+      discGrad.addColorStop(0, relay.blockedByUmbra ? "#180A14" : "#281D5E");
+      discGrad.addColorStop(1, "#0B1030");
+      ctx.fillStyle = discGrad;
+      ctx.beginPath();
+      ctx.arc(0, 0, r, 0, Math.PI * 2);
+      ctx.fill();
+
+      // Status rim
+      ctx.strokeStyle = statusHex;
+      ctx.lineWidth = 2.4;
+      ctx.beginPath();
+      ctx.arc(0, 0, r, 0, Math.PI * 2);
+      ctx.stroke();
+
+      // Target Green Zone Arc at 12 o'clock
+      const greenSpan = relay.greenTolerance * Math.PI * 2;
+      ctx.strokeStyle = "rgba(77, 245, 163, 0.75)";
+      ctx.lineWidth = 5;
+      ctx.beginPath();
+      ctx.arc(0, 0, r - 4, -Math.PI / 2 - greenSpan, -Math.PI / 2 + greenSpan);
+      ctx.stroke();
+
+      // Rotating rhythm pulse hand
+      const pulseAngle = relay.pulsePhase * Math.PI * 2 - Math.PI / 2;
+      ctx.strokeStyle = "rgba(244, 247, 255, 0.45)";
+      ctx.lineWidth = 1.6;
+      ctx.beginPath();
+      ctx.moveTo(0, 0);
+      ctx.lineTo(Math.cos(pulseAngle) * (r * 0.68), Math.sin(pulseAngle) * (r * 0.68));
+      ctx.stroke();
+
+      // Draggable Timing Dial Needle (player rotates this toward 12 o'clock green zone)
+      const dialAngle = relay.phaseError * Math.PI * 2 - Math.PI / 2;
+      const hx = Math.cos(dialAngle) * (r - 2);
+      const hy = Math.sin(dialAngle) * (r - 2);
+
+      ctx.strokeStyle = "#FFD166";
+      ctx.lineWidth = 2.6;
+      ctx.beginPath();
+      ctx.moveTo(0, 0);
+      ctx.lineTo(hx, hy);
+      ctx.stroke();
+
+      ctx.fillStyle = statusHex;
+      ctx.strokeStyle = "#FFFFFF";
+      ctx.lineWidth = 1.4;
+      ctx.beginPath();
+      ctx.arc(hx, hy, 5.5, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.stroke();
+
+      // Center indicator
+      ctx.fillStyle = statusHex;
+      ctx.beginPath();
+      ctx.arc(0, 0, 5 + relay.pulseFlash * 2.5, 0, Math.PI * 2);
+      ctx.fill();
+
+      // Label below relay
+      ctx.fillStyle = "#F4F7FF";
+      ctx.font = "700 11px Consolas, monospace";
+      ctx.textAlign = "center";
+      const pctText = relay.synchronized
+        ? `${relay.id} SYNC`
+        : relay.blockedByUmbra
+        ? `${relay.id} UMBRA`
+        : `${relay.id} ${Math.round(relay.resonance * 100)}%`;
+      ctx.fillText(pctText, 0, r + 22);
+
+      ctx.restore();
+    }
   }
 
   return {
