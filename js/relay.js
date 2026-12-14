@@ -113,6 +113,73 @@ window.EclipseRelay = (() => {
         }
       });
     }
+
+    /**
+     * Rotates a relay's timing dial directly from pointer angle (radians, 0 at 12 o'clock).
+     */
+    setRelayDialFromAngle(index, angleRad) {
+      const relay = this.relays[index];
+      if (!relay || relay.synchronized || relay.blockedByUmbra) return false;
+
+      // Convert clockwise angle from 12 o'clock (-PI/2) into turns (-0.5..0.5)
+      const targetErrorTurns = wrapSigned((angleRad + Math.PI / 2) / (Math.PI * 2));
+      relay.dialOffset = wrapSigned(targetErrorTurns - relay.staggerOffset);
+      this._recomputeRelayStates();
+      return true;
+    }
+
+    /**
+     * Nudges a relay dial smoothly by deltaTurns (used for HUD quick-tune or mouse wheel).
+     */
+    nudgeRelayDial(index, deltaTurns) {
+      const relay = this.relays[index];
+      if (!relay || relay.synchronized || relay.blockedByUmbra) return false;
+      relay.dialOffset = wrapSigned(relay.dialOffset + deltaTurns);
+      this._recomputeRelayStates();
+      return true;
+    }
+
+    selectRelay(index) {
+      if (index >= 0 && index < this.relays.length) {
+        this.selectedIndex = index;
+      }
+    }
+
+    hitTestRelay(px, py) {
+      for (let i = 0; i < this.relays.length; i += 1) {
+        const r = this.relays[i];
+        const dist = Math.hypot(px - r.x, py - r.y);
+        if (dist <= r.radius + 18) {
+          return i;
+        }
+      }
+      return -1;
+    }
+
+    hitTestMasterClock(px, py) {
+      const mc = this.masterClockPos;
+      return Math.hypot(px - mc.x, py - mc.y) <= mc.radius + 14;
+    }
+
+    activateFinalMechanism() {
+      if (!this.mechanismReady || this.mechanismActivated) return false;
+      this.mechanismActivated = true;
+      this.activationFlash = 1;
+      return true;
+    }
+
+    getSyncedCount() {
+      return this.relays.filter((r) => r.synchronized).length;
+    }
+
+    areAllSynchronized() {
+      return this.relays.every((r) => r.synchronized);
+    }
+
+    getSyncAccuracyPercent() {
+      if (this.lockedCountTotal === 0) return 100;
+      return Math.round((this.totalAccuracySum / this.lockedCountTotal) * 100);
+    }
   }
 
   return {
