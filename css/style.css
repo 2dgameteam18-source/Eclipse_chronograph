@@ -948,3 +948,51 @@ kbd {
   to { transform: scale(1.08); opacity: 1; }
 }
 
+@media (max-width: 960px) {
+  .hud-top {
+    flex-wrap: wrap;
+    gap: 10px;
+  }
+
+  .hud-metrics {
+    order: 3;
+    width: 100%;
+    justify-content: space-between;
+    flex-wrap: wrap;
+  }
+
+  .gameplay-body {
+    grid-template-columns: 1fr;
+    grid-template-rows: minmax(0, 1fr) auto;
+  }
+
+  .hud-left {
+    order: 2;
+    flex-direction: row;
+    flex-wrap: wrap;
+    border-right: none;
+    border-top: 1px solid rgba(255, 209, 102, 0.25);
+    max-height: 150px;
+  }
+
+  .hud-relay-list {
+    flex-direction: row;
+    flex-wrap: wrap;
+    flex: 1;
+  }
+
+  .relay-card {
+    min-width: 160px;
+    flex: 1;
+  }
+
+  .level-grid,
+  .instructions-grid,
+  .stats-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .beam-hint {
+    display: none;
+  }
+}
