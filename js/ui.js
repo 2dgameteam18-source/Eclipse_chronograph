@@ -267,6 +267,96 @@ window.EclipseUI = (() => {
         }
       });
     }
+
+    calculateFinalScore(levelConfig, relayManager, physics, elapsedTime, failedAttempts) {
+      const syncPoints = relayManager.getSyncedCount() * 250;
+      const accuracyBonus = Math.round(relayManager.getSyncAccuracyPercent() * 2);
+      const stabilityBonus = Math.round(physics.getAverageStability() * 4);
+      const timeBonus = Math.max(
+        0,
+        Math.round((levelConfig.parTimeSeconds - elapsedTime) * 10)
+      );
+      const penalty = failedAttempts * 50;
+      return Math.max(100, syncPoints + accuracyBonus + stabilityBonus + timeBonus - penalty);
+    }
+
+    recordLevelCompletion(levelId, score, elapsedTime) {
+      if (!this.progress.completedLevels.includes(levelId)) {
+        this.progress.completedLevels.push(levelId);
+      }
+      if (levelId === 1) {
+        this.progress.unlockedLevel = 2;
+      }
+      if (score > (this.progress.bestScores[levelId] || 0)) {
+        this.progress.bestScores[levelId] = score;
+      }
+      const prevTime = this.progress.bestTimes[levelId];
+      if (prevTime === null || elapsedTime < prevTime) {
+        this.progress.bestTimes[levelId] = elapsedTime;
+      }
+      this.saveProgress();
+      this.refreshLevelSelection();
+    }
+
+    showGameOver(reason, elapsedTime, failedAttempts, synced, total) {
+      const reasonEl = document.getElementById("gameover-reason");
+      const timeEl = document.getElementById("gameover-time");
+      const attemptsEl = document.getElementById("gameover-attempts");
+      const syncedEl = document.getElementById("gameover-synced");
+
+      if (reasonEl) reasonEl.textContent = reason;
+      if (timeEl) timeEl.textContent = this.formatTime(elapsedTime);
+      if (attemptsEl) attemptsEl.textContent = String(failedAttempts);
+      if (syncedEl) syncedEl.textContent = `${synced} / ${total}`;
+
+      this.showScreen("gameover");
+    }
+
+    showVictory(levelId, stats) {
+      const heading = document.getElementById("victory-heading");
+      const subtitle = document.getElementById("victory-subtitle");
+      const eyebrow = document.getElementById("victory-eyebrow");
+      const celebration = document.getElementById("victory-celebration");
+      const nextBtn = document.getElementById("btn-next-level");
+      const playAgainBtn = document.getElementById("btn-play-again");
+
+      if (levelId === 1) {
+        if (eyebrow) eyebrow.textContent = "LEVEL 1 MECHANISM ACTIVATED";
+        if (heading) heading.textContent = "LEVEL 1 COMPLETED";
+        if (subtitle) subtitle.textContent = "Both relays synchronized! Level 2: The Celestial Alignment is unlocked.";
+        if (celebration) celebration.classList.add("hidden");
+        if (nextBtn) nextBtn.classList.remove("hidden");
+        if (playAgainBtn) playAgainBtn.classList.add("hidden");
+      } else {
+        if (eyebrow) eyebrow.textContent = "CELESTIAL ALIGNMENT MASTERED";
+        if (heading) heading.textContent = "ALL LEVELS COMPLETED!";
+        if (subtitle) subtitle.textContent = "You synchronized the observatory chronograph and preserved the crystal!";
+        if (celebration) celebration.classList.remove("hidden");
+        if (nextBtn) nextBtn.classList.add("hidden");
+        if (playAgainBtn) playAgainBtn.classList.remove("hidden");
+      }
+
+      const set = (id, val) => {
+        const el = document.getElementById(id);
+        if (el) el.textContent = val;
+      };
+
+      set("victory-sync-success", "100% (All Relays)");
+      set("victory-accuracy", `${stats.accuracy}%`);
+      set("victory-stability", `${stats.stability}%`);
+      set("victory-time", this.formatTime(stats.time));
+      set("victory-attempts", String(stats.failedAttempts));
+      set("victory-score", String(stats.score));
+
+      this.showScreen("victory");
+    }
+
+    formatTime(seconds) {
+      const s = Math.max(0, Math.floor(seconds));
+      const mins = Math.floor(s / 60);
+      const rem = s % 60;
+      return `${String(mins).padStart(2, "0")}:${String(rem).padStart(2, "0")}`;
+    }
   }
 
   return {
