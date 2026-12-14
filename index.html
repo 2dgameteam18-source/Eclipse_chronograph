@@ -104,6 +104,87 @@
       </div>
     </section>
 
+    <!-- =================================================================== -->
+    <!-- HOW TO PLAY SCREEN                                                  -->
+    <!-- =================================================================== -->
+    <section id="screen-instructions" class="screen screen-overlay" aria-labelledby="instructions-heading">
+      <div class="panel instructions-panel">
+        <header class="panel-header">
+          <span class="eyebrow">OBSERVATORY MANUAL</span>
+          <h2 id="instructions-heading" class="panel-title">HOW TO PLAY</h2>
+        </header>
+
+        <div class="instructions-grid">
+          <article class="guide-card">
+            <h3>1. Adjust Relay Timing Dials</h3>
+            <p>
+              Click and drag any <strong>Relay Station</strong> (or move your mouse/finger around its dial) to rotate its
+              timing marker until its rotating pulse aligns with the <strong>Master Chronograph Beat</strong>.
+              <br><span class="legend-dot dot-green"></span> <strong>Green:</strong> Synchronized
+              <span class="legend-dot dot-yellow"></span> <strong>Yellow:</strong> Close
+              <span class="legend-dot dot-red"></span> <strong>Red:</strong> Off-beat
+            </p>
+          </article>
+
+          <article class="guide-card">
+            <h3>2. Avoid Umbra &amp; Compensate for Penumbra</h3>
+            <p>
+              Solar shadows sweep continuously across the observatory:
+              <br><span class="shadow-tag tag-umbra">Umbra</span> Darkest core &mdash; blocks and disables covered relays temporarily.
+              <br><span class="shadow-tag tag-penumbra">Penumbra</span> Partial shadow &mdash; causes timing drift and slower lock speed.
+            </p>
+          </article>
+
+          <article class="guide-card">
+            <h3>3. Balance the Tilting Beam &amp; Crystal</h3>
+            <p>
+              Gravity, crystal weight, and shadow gusts tilt the central beam. Keep the glowing crystal centered by
+              dragging the beam handles, using the on-screen <strong>Tilt Left / Right</strong> buttons, or pressing
+              <kbd>&larr;</kbd> / <kbd>&rarr;</kbd> (<kbd>A</kbd> / <kbd>D</kbd>). If the crystal falls off, you lose the attempt!
+            </p>
+          </article>
+
+          <article class="guide-card">
+            <h3>4. Controls &amp; Final Activation</h3>
+            <table class="controls-table">
+              <thead>
+                <tr>
+                  <th scope="col">Action</th>
+                  <th scope="col">Control</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <td>Adjust relay timing</td>
+                  <td>Mouse click &amp; drag / Touch drag</td>
+                </tr>
+                <tr>
+                  <td>Rotate timing dial</td>
+                  <td>Mouse movement while dragging dial</td>
+                </tr>
+                <tr>
+                  <td>Balance tilting beam</td>
+                  <td>Drag beam / Buttons / <kbd>&larr;</kbd> <kbd>&rarr;</kbd></td>
+                </tr>
+                <tr>
+                  <td>Activate final mechanism</td>
+                  <td>Click Master Clock / <kbd>Space</kbd> when ready</td>
+                </tr>
+                <tr>
+                  <td>Pause / Restart</td>
+                  <td><kbd>ESC</kbd> Pause &bull; <kbd>R</kbd> Restart</td>
+                </tr>
+              </tbody>
+            </table>
+          </article>
+        </div>
+
+        <footer class="panel-footer">
+          <button id="btn-instructions-back" class="btn btn-primary" type="button">Main Menu</button>
+        </footer>
+      </div>
+    </section>
+
   </div>
 </body>
 </html>
