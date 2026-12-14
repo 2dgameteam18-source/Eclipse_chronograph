@@ -313,6 +313,279 @@ window.EclipseGame = (() => {
       if (this.relayManager) this.relayManager.resize(this.width, this.height);
       if (this.physics) this.physics.resize(this.width, this.height);
     }
+
+    startLevel(levelId) {
+      const id = levelId === 2 ? 2 : 1;
+      this.currentLevelId = id;
+      this.levelConfig = window.EclipseLevels.getLevel(id);
+      this.elapsedTime = 0;
+      this.failTimer = 0;
+      this.victoryTimer = 0;
+      this.particles = [];
+      this.keys.left = false;
+      this.keys.right = false;
+      this.buttonTilt = 0;
+      this.dragState = null;
+      this.beamDragInput = 0;
+
+      this.state = "playing";
+      this.ui.showScreen("gameplay");
+      this.handleResize();
+
+      this._buildGears(this.levelConfig);
+      this.shadowSystem = new window.EclipseShadow.ShadowSystem(
+        this.levelConfig.shadow,
+        this.width,
+        this.height
+      );
+      this.relayManager = new window.EclipseRelay.RelayManager(
+        this.levelConfig,
+        this.width,
+        this.height
+      );
+      this.physics = new window.EclipsePhysics.BalancePhysics(
+        this.levelConfig.beam,
+        this.width,
+        this.height
+      );
+
+      this.ui.buildRelayPanel(
+        this.relayManager.relays,
+        (idx) => this.relayManager.selectRelay(idx),
+        (idx, delta) => {
+          if (this.relayManager.nudgeRelayDial(idx, delta)) {
+            this.audio.playRelayActivate();
+          }
+        }
+      );
+
+      this._updateLiveHUD();
+      this._ensureLoop();
+    }
+
+    restartLevel() {
+      this.startLevel(this.currentLevelId);
+    }
+
+    pauseGame() {
+      if (this.state !== "playing") return;
+      this.state = "paused";
+      this.keys.left = false;
+      this.keys.right = false;
+      this.buttonTilt = 0;
+      this.dragState = null;
+      this.ui.showScreen("pause");
+    }
+
+    resumeGame() {
+      if (this.state !== "paused") return;
+      this.state = "playing";
+      this.lastFrameTime = performance.now();
+      this.ui.showScreen("gameplay");
+      this.handleResize();
+      this._ensureLoop();
+    }
+
+    goToMenu() {
+      this.state = "menu";
+      this.keys.left = false;
+      this.keys.right = false;
+      this.buttonTilt = 0;
+      this.dragState = null;
+      this.ui.refreshLevelSelection();
+      this.ui.showScreen("menu");
+    }
+
+    triggerFinalMechanism() {
+      if (
+        this.state !== "playing" ||
+        !this.relayManager ||
+        !this.physics ||
+        !this.physics.isAttached
+      ) {
+        return;
+      }
+      if (this.relayManager.activateFinalMechanism()) {
+        this.audio.playLevelComplete();
+        const mc = this.relayManager.masterClockPos;
+        this._spawnBurst(mc.x, mc.y, "#FFD166", 36);
+        this._spawnBurst(mc.x, mc.y, "#55DFFF", 24);
+        this.victoryTimer = 0.01;
+      }
+    }
+
+    _spawnBurst(x, y, color, count = 20) {
+      for (let i = 0; i < count; i += 1) {
+        const ang = (Math.PI * 2 * i) / count + Math.random() * 0.35;
+        const speed = 55 + Math.random() * 150;
+        this.particles.push({
+          x,
+          y,
+          vx: Math.cos(ang) * speed,
+          vy: Math.sin(ang) * speed,
+          life: 0.65 + Math.random() * 0.45,
+          maxLife: 1.1,
+          size: 2 + Math.random() * 3,
+          color
+        });
+      }
+    }
+
+    _ensureLoop() {
+      if (this.rafId !== null) return;
+      this.lastFrameTime = performance.now();
+      const tick = (now) => {
+        const rawDt = (now - this.lastFrameTime) / 1000;
+        this.lastFrameTime = now;
+        const dt = Math.min(0.05, Math.max(0, rawDt));
+
+        this._update(dt);
+        this._render();
+
+        if (this.state === "playing") {
+          this.rafId = requestAnimationFrame(tick);
+        } else {
+          this.rafId = null;
+        }
+      };
+      this.rafId = requestAnimationFrame(tick);
+    }
+
+    _update(dt) {
+      if (this.state !== "playing") return;
+
+      this.bgTime += dt;
+
+      // Update particles
+      for (let i = this.particles.length - 1; i >= 0; i -= 1) {
+        const p = this.particles[i];
+        p.x += p.vx * dt;
+        p.y += p.vy * dt;
+        p.vx *= 0.96;
+        p.vy *= 0.96;
+        p.life -= dt;
+        if (p.life <= 0) {
+          this.particles.splice(i, 1);
+        }
+      }
+
+      // Final activation celebration sequence
+      if (this.victoryTimer > 0) {
+        this.victoryTimer += dt;
+        if (this.victoryTimer >= 0.95) {
+          this._finishLevelVictory();
+        }
+        return;
+      }
+
+      // Crystal falling animation before Game Over screen
+      if (!this.physics.isAttached) {
+        this.physics.update(dt, 0, 0, 0);
+        this.failTimer += dt;
+        if (this.failTimer >= 0.8) {
+          this._triggerGameOver();
+        }
+        return;
+      }
+
+      this.elapsedTime += dt;
+
+      // 1. Update observatory gears
+      this.gears.forEach((g) => {
+        g.angle += g.speed * dt;
+      });
+
+      // 2. Update moving Umbra & Penumbra
+      this.shadowSystem.update(dt);
+
+      // 3. Update Master Chronograph & Relays
+      this.relayManager.update(dt, this.shadowSystem);
+      if (this.relayManager.beatTriggeredThisFrame) {
+        this.audio.playTick(this.relayManager.mechanismReady);
+      }
+      for (const evt of this.relayManager.justSyncedEvents) {
+        this.audio.playSyncLock();
+        this._spawnBurst(evt.x, evt.y, "#4DF5A3", 22);
+      }
+
+      // 4. Update Tilting Beam & Crystal Physics
+      const keyInput = (this.keys.right ? 1 : 0) - (this.keys.left ? 1 : 0);
+      const playerInput = Math.max(-1, Math.min(1, keyInput + this.buttonTilt + this.beamDragInput));
+      const crystalPos = this.physics.getCrystalWorldPos();
+      const shadowDisturbance = this.shadowSystem.getBeamDisturbance(crystalPos.x, crystalPos.y);
+      const syncRatio =
+        this.relayManager.getSyncedCount() / Math.max(1, this.relayManager.relays.length);
+
+      this.physics.update(dt, playerInput, shadowDisturbance, syncRatio);
+
+      if (!this.physics.isAttached) {
+        this.audio.playCrystalFall();
+        this._spawnBurst(crystalPos.x, crystalPos.y, "#55DFFF", 26);
+        this.failTimer = 0.01;
+      } else if (this.physics.inWarning) {
+        this.audio.playCrystalWarning();
+      }
+
+      this._updateLiveHUD();
+    }
+
+    _updateLiveHUD() {
+      if (!this.levelConfig || !this.relayManager || !this.physics) return;
+      const liveScore = this.ui.calculateFinalScore(
+        this.levelConfig,
+        this.relayManager,
+        this.physics,
+        this.elapsedTime,
+        this.failedAttempts[this.currentLevelId] || 0
+      );
+      this.ui.updateHUD(
+        this.levelConfig,
+        this.relayManager,
+        this.physics,
+        this.shadowSystem,
+        this.elapsedTime,
+        liveScore
+      );
+    }
+
+    _triggerGameOver() {
+      this.state = "gameover";
+      this.failedAttempts[this.currentLevelId] =
+        (this.failedAttempts[this.currentLevelId] || 0) + 1;
+
+      const synced = this.relayManager ? this.relayManager.getSyncedCount() : 0;
+      const total = this.relayManager ? this.relayManager.relays.length : 2;
+      this.ui.showGameOver(
+        this.physics.failureReason || "The fragile crystal fell from the tilting beam.",
+        this.elapsedTime,
+        this.failedAttempts[this.currentLevelId],
+        synced,
+        total
+      );
+    }
+
+    _finishLevelVictory() {
+      this.state = "victory";
+      const attempts = this.failedAttempts[this.currentLevelId] || 0;
+      const score = this.ui.calculateFinalScore(
+        this.levelConfig,
+        this.relayManager,
+        this.physics,
+        this.elapsedTime,
+        attempts
+      );
+      const stability = this.physics.getAverageStability();
+      const accuracy = this.relayManager.getSyncAccuracyPercent();
+
+      this.ui.recordLevelCompletion(this.currentLevelId, score, this.elapsedTime);
+      this.ui.showVictory(this.currentLevelId, {
+        score,
+        time: this.elapsedTime,
+        failedAttempts: attempts,
+        stability,
+        accuracy
+      });
+    }
   }
 
   return {
