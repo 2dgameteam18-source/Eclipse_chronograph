@@ -87,6 +87,76 @@ window.EclipseShadow = (() => {
       const dir = Math.sign(this.vx) || (dx >= 0 ? 1 : -1);
       return dir * proximity;
     }
+
+    render(ctx) {
+      ctx.save();
+
+      // 1. Penumbra (partial outer shadow)
+      const penGrad = ctx.createRadialGradient(
+        this.x,
+        this.y,
+        this.umbraRadius * 0.8,
+        this.x,
+        this.y,
+        this.penumbraRadius
+      );
+      penGrad.addColorStop(0, "rgba(24, 12, 58, 0.74)");
+      penGrad.addColorStop(0.55, "rgba(91, 45, 158, 0.36)");
+      penGrad.addColorStop(0.88, "rgba(18, 22, 66, 0.14)");
+      penGrad.addColorStop(1, "rgba(8, 13, 43, 0)");
+
+      ctx.fillStyle = penGrad;
+      ctx.beginPath();
+      ctx.arc(this.x, this.y, this.penumbraRadius, 0, Math.PI * 2);
+      ctx.fill();
+
+      ctx.strokeStyle = "rgba(165, 125, 255, 0.35)";
+      ctx.lineWidth = 1.4;
+      ctx.setLineDash([7, 7]);
+      ctx.beginPath();
+      ctx.arc(this.x, this.y, this.penumbraRadius * 0.96, 0, Math.PI * 2);
+      ctx.stroke();
+      ctx.setLineDash([]);
+
+      // 2. Umbra (complete darkness core)
+      const umbraGrad = ctx.createRadialGradient(
+        this.x,
+        this.y,
+        this.umbraRadius * 0.15,
+        this.x,
+        this.y,
+        this.umbraRadius
+      );
+      umbraGrad.addColorStop(0, "rgba(2, 3, 10, 0.96)");
+      umbraGrad.addColorStop(0.78, "rgba(8, 5, 22, 0.9)");
+      umbraGrad.addColorStop(1, "rgba(32, 14, 58, 0.55)");
+
+      ctx.fillStyle = umbraGrad;
+      ctx.beginPath();
+      ctx.arc(this.x, this.y, this.umbraRadius, 0, Math.PI * 2);
+      ctx.fill();
+
+      // Visible eclipse corona boundary
+      ctx.strokeStyle = "rgba(255, 92, 92, 0.72)";
+      ctx.lineWidth = 2;
+      ctx.shadowColor = "rgba(255, 77, 90, 0.55)";
+      ctx.shadowBlur = 10;
+      ctx.beginPath();
+      ctx.arc(this.x, this.y, this.umbraRadius, 0, Math.PI * 2);
+      ctx.stroke();
+      ctx.shadowBlur = 0;
+
+      // Subtle labels for clarity
+      ctx.font = "700 10px Consolas, monospace";
+      ctx.textAlign = "center";
+      ctx.fillStyle = "rgba(255, 165, 172, 0.82)";
+      ctx.fillText("UMBRA", this.x, this.y + 3);
+
+      ctx.fillStyle = "rgba(216, 192, 255, 0.72)";
+      ctx.fillText("PENUMBRA", this.x, this.y - this.umbraRadius - 10);
+
+      ctx.restore();
+    }
   }
 
   return {
