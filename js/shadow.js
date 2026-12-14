@@ -55,6 +55,38 @@ window.EclipseShadow = (() => {
       this.angle += this.config.speed * dt;
       this._updatePosition(dt);
     }
+
+    /**
+     * Returns 'umbra', 'penumbra', or 'clear' for a given canvas coordinate.
+     */
+    getShadowAtPoint(px, py) {
+      const dx = px - this.x;
+      const dy = py - this.y;
+      const dist = Math.hypot(dx, dy);
+
+      if (dist <= this.umbraRadius) {
+        return "umbra";
+      }
+      if (dist <= this.penumbraRadius) {
+        return "penumbra";
+      }
+      return "clear";
+    }
+
+    /**
+     * Returns a directional gust factor (-1..1) when shadows sweep near the crystal/beam.
+     */
+    getBeamDisturbance(beamX, beamY) {
+      const dx = this.x - beamX;
+      const dy = this.y - beamY;
+      const dist = Math.hypot(dx, dy);
+      const influenceRange = this.penumbraRadius * 2.1;
+      if (dist > influenceRange) return 0;
+
+      const proximity = 1 - dist / influenceRange;
+      const dir = Math.sign(this.vx) || (dx >= 0 ? 1 : -1);
+      return dir * proximity;
+    }
   }
 
   return {
