@@ -283,6 +283,118 @@
       </footer>
     </section>
 
+    <!-- =================================================================== -->
+    <!-- D. PAUSE SCREEN                                                     -->
+    <!-- =================================================================== -->
+    <section id="screen-pause" class="screen screen-overlay" aria-labelledby="pause-heading">
+      <div class="panel modal-panel">
+        <header class="panel-header">
+          <span class="eyebrow">CHRONOGRAPH HALTED</span>
+          <h2 id="pause-heading" class="panel-title">GAME PAUSED</h2>
+          <p class="panel-subtitle">The observatory gears and solar shadows stand still.</p>
+        </header>
+        <div class="modal-actions">
+          <button id="btn-resume" class="btn btn-primary" type="button">Resume</button>
+          <button id="btn-pause-restart" class="btn btn-secondary" type="button">Restart Level</button>
+          <button id="btn-pause-menu" class="btn btn-ghost" type="button">Main Menu</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- =================================================================== -->
+    <!-- E. GAME OVER SCREEN                                                 -->
+    <!-- =================================================================== -->
+    <section id="screen-gameover" class="screen screen-overlay" aria-labelledby="gameover-heading">
+      <div class="panel modal-panel gameover-panel">
+        <header class="panel-header">
+          <span class="eyebrow">PAYLOAD LOST</span>
+          <h2 id="gameover-heading" class="panel-title">GAME OVER</h2>
+          <p id="gameover-reason" class="panel-subtitle gameover-reason">The fragile crystal fell from the tilting beam.</p>
+        </header>
+
+        <div class="stats-grid">
+          <div class="stat-box">
+            <span class="stat-label">Time Survived</span>
+            <strong id="gameover-time">00:00</strong>
+          </div>
+          <div class="stat-box">
+            <span class="stat-label">Failed Attempts</span>
+            <strong id="gameover-attempts">1</strong>
+          </div>
+          <div class="stat-box">
+            <span class="stat-label">Relays Synced</span>
+            <strong id="gameover-synced">0 / 2</strong>
+          </div>
+        </div>
+
+        <div class="modal-actions">
+          <button id="btn-try-again" class="btn btn-primary" type="button">Try Again</button>
+          <button id="btn-gameover-menu" class="btn btn-ghost" type="button">Main Menu</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- =================================================================== -->
+    <!-- F. VICTORY SCREEN (LEVEL 1 & LEVEL 2 FINAL ALIGNMENT)               -->
+    <!-- =================================================================== -->
+    <section id="screen-victory" class="screen screen-overlay" aria-labelledby="victory-heading">
+      <div class="panel modal-panel victory-panel">
+        <div id="victory-celebration" class="victory-celebration hidden" aria-hidden="true">
+          <span class="victory-halo"></span>
+          <span class="victory-core"></span>
+        </div>
+
+        <header class="panel-header">
+          <span id="victory-eyebrow" class="eyebrow">OBSERVATORY MECHANISM ACTIVATED</span>
+          <h2 id="victory-heading" class="panel-title">LEVEL COMPLETED</h2>
+          <p id="victory-subtitle" class="panel-subtitle">Synchronization complete! Level 2 is now unlocked.</p>
+        </header>
+
+        <div class="stats-grid victory-grid">
+          <div class="stat-box">
+            <span class="stat-label">Synchronization Success</span>
+            <strong id="victory-sync-success">100%</strong>
+          </div>
+          <div class="stat-box">
+            <span class="stat-label">Synchronization Accuracy</span>
+            <strong id="victory-accuracy">100%</strong>
+          </div>
+          <div class="stat-box">
+            <span class="stat-label">Crystal Stability</span>
+            <strong id="victory-stability">100%</strong>
+          </div>
+          <div class="stat-box">
+            <span class="stat-label">Completion Time</span>
+            <strong id="victory-time">00:00</strong>
+          </div>
+          <div class="stat-box">
+            <span class="stat-label">Failed Attempts</span>
+            <strong id="victory-attempts">0</strong>
+          </div>
+          <div class="stat-box highlight-score">
+            <span class="stat-label">Final Score</span>
+            <strong id="victory-score">0</strong>
+          </div>
+        </div>
+
+        <div class="modal-actions">
+          <button id="btn-next-level" class="btn btn-primary" type="button">Continue to Next Level</button>
+          <button id="btn-play-again" class="btn btn-primary hidden" type="button">Play Again</button>
+          <button id="btn-victory-menu" class="btn btn-ghost" type="button">Main Menu</button>
+        </div>
+      </div>
+    </section>
+
   </div>
+
+  <!-- Game Modules (Strictly Modular Architecture) -->
+  <script src="js/levels.js"></script>
+  <script src="js/audio.js"></script>
+  <script src="js/shadow.js"></script>
+  <script src="js/relay.js"></script>
+  <script src="js/physics.js"></script>
+  <script src="js/ui.js"></script>
+  <script src="js/game.js"></script>
+  <script src="js/main.js"></script>
 </body>
 </html>
