@@ -586,6 +586,164 @@ window.EclipseGame = (() => {
         accuracy
       });
     }
+
+    _render() {
+      if (!this.ctx) return;
+      const ctx = this.ctx;
+      const w = this.width;
+      const h = this.height;
+
+      // 1. Night Sky & Astronomical Background
+      const skyGrad = ctx.createLinearGradient(0, 0, 0, h);
+      skyGrad.addColorStop(0, "#040716");
+      skyGrad.addColorStop(0.55, "#0A1132");
+      skyGrad.addColorStop(1, "#1D1245");
+      ctx.fillStyle = skyGrad;
+      ctx.fillRect(0, 0, w, h);
+
+      this._renderObservatoryEnvironment(ctx, w, h);
+
+      // 2. Umbra & Penumbra Moving Shadows
+      if (this.shadowSystem) this.shadowSystem.render(ctx);
+
+      // 3. Mechanical Connections, Master Chronograph, Relay Stations
+      if (this.relayManager) this.relayManager.render(ctx);
+
+      // 4. Tilting Balance Beam & Crystal Payload
+      if (this.physics) this.physics.render(ctx);
+
+      // 5. Particles
+      ctx.save();
+      for (const p of this.particles) {
+        ctx.globalAlpha = Math.max(0, p.life / p.maxLife);
+        ctx.fillStyle = p.color;
+        ctx.beginPath();
+        ctx.arc(p.x, p.y, p.size, 0, Math.PI * 2);
+        ctx.fill();
+      }
+      ctx.restore();
+    }
+
+    _renderObservatoryEnvironment(ctx, w, h) {
+      ctx.save();
+
+      // Twinkling stars
+      for (const s of this.stars) {
+        const alpha = 0.35 + 0.55 * Math.sin(this.bgTime * s.speed + s.phase);
+        ctx.globalAlpha = Math.max(0.12, alpha);
+        ctx.fillStyle = s.tint;
+        ctx.beginPath();
+        ctx.arc(s.nx * w, s.ny * h, s.size, 0, Math.PI * 2);
+        ctx.fill();
+      }
+      ctx.globalAlpha = 1;
+
+      // Distant glowing ringed planet
+      const px = w * 0.14;
+      const py = h * 0.15;
+      ctx.fillStyle = "rgba(255, 209, 102, 0.22)";
+      ctx.beginPath();
+      ctx.arc(px, py, 12, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.strokeStyle = "rgba(85, 223, 255, 0.32)";
+      ctx.lineWidth = 1.4;
+      ctx.beginPath();
+      ctx.ellipse(px, py, 22, 6, -0.35, 0, Math.PI * 2);
+      ctx.stroke();
+
+      // Observatory Dome Arches
+      const domeR = Math.min(w * 0.46, h * 0.56);
+      ctx.strokeStyle = "rgba(255, 209, 102, 0.16)";
+      ctx.lineWidth = 2;
+      ctx.beginPath();
+      ctx.arc(w * 0.5, h * 0.58, domeR, Math.PI * 1.03, Math.PI * 1.97);
+      ctx.stroke();
+
+      // Background mechanical gears
+      this.gears.forEach((g) => this._drawGear(ctx, g.nx * w, g.ny * h, g.r, g.teeth, g.angle));
+
+      // Balconies under relay stations
+      if (this.levelConfig && this.levelConfig.balconies) {
+        this.levelConfig.balconies.forEach((b) => {
+          const bw = b.widthRatio * w;
+          const bx = b.nx * w - bw * 0.5;
+          const by = b.ny * h;
+          const grad = ctx.createLinearGradient(bx, by, bx, by + 22);
+          grad.addColorStop(0, "#2C2364");
+          grad.addColorStop(1, "#0E1236");
+          ctx.fillStyle = grad;
+          ctx.beginPath();
+          ctx.moveTo(bx, by);
+          ctx.lineTo(bx + bw, by);
+          ctx.lineTo(bx + bw - 14, by + 20);
+          ctx.lineTo(bx + 14, by + 20);
+          ctx.closePath();
+          ctx.fill();
+
+          ctx.strokeStyle = "rgba(255, 209, 102, 0.55)";
+          ctx.lineWidth = 1.6;
+          ctx.beginPath();
+          ctx.moveTo(bx, by);
+          ctx.lineTo(bx + bw, by);
+          ctx.stroke();
+        });
+      }
+
+      // Terrace floor
+      const floorY = h * 0.9;
+      const floorGrad = ctx.createLinearGradient(0, floorY, 0, h);
+      floorGrad.addColorStop(0, "#1D194C");
+      floorGrad.addColorStop(1, "#05081B");
+      ctx.fillStyle = floorGrad;
+      ctx.fillRect(0, floorY, w, h - floorY);
+
+      ctx.strokeStyle = "rgba(255, 209, 102, 0.42)";
+      ctx.lineWidth = 1.6;
+      ctx.beginPath();
+      ctx.moveTo(0, floorY);
+      ctx.lineTo(w, floorY);
+      ctx.stroke();
+
+      ctx.restore();
+    }
+
+    _drawGear(ctx, x, y, r, teeth, angle) {
+      ctx.save();
+      ctx.translate(x, y);
+      ctx.rotate(angle);
+      ctx.globalAlpha = 0.24;
+      ctx.fillStyle = "#FFB52E";
+      ctx.strokeStyle = "#FFD166";
+      ctx.lineWidth = 1.2;
+
+      const inner = r * 0.78;
+      const step = (Math.PI * 2) / teeth;
+      ctx.beginPath();
+      for (let i = 0; i < teeth; i += 1) {
+        const a0 = i * step;
+        const a1 = a0 + step * 0.25;
+        const a2 = a0 + step * 0.5;
+        const a3 = a0 + step * 0.75;
+        if (i === 0) ctx.moveTo(Math.cos(a0) * inner, Math.sin(a0) * inner);
+        else ctx.lineTo(Math.cos(a0) * inner, Math.sin(a0) * inner);
+        ctx.lineTo(Math.cos(a1) * r, Math.sin(a1) * r);
+        ctx.lineTo(Math.cos(a2) * r, Math.sin(a2) * r);
+        ctx.lineTo(Math.cos(a3) * inner, Math.sin(a3) * inner);
+      }
+      ctx.closePath();
+      ctx.fill();
+      ctx.stroke();
+
+      ctx.fillStyle = "#0A1132";
+      ctx.beginPath();
+      ctx.arc(0, 0, r * 0.42, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.restore();
+    }
+
+    start() {
+      this.ui.showScreen("menu");
+    }
   }
 
   return {
