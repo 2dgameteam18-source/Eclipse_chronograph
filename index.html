@@ -1,0 +1,54 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="Eclipse Chronograph (G1116) — A 2D astronomical physics puzzle game built with HTML5, CSS3, and Vanilla JavaScript.">
+  <title>Eclipse Chronograph</title>
+  <link rel="icon" type="image/svg+xml" href="assets/images/eclipse-crest.svg">
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+  <div id="app" class="app-shell">
+
+    <!-- =================================================================== -->
+    <!-- A. MAIN MENU                                                        -->
+    <!-- =================================================================== -->
+    <section id="screen-menu" class="screen screen-menu active" aria-labelledby="main-title">
+      <div class="observatory-backdrop" aria-hidden="true">
+        <div class="orbit-ring orbit-outer"></div>
+        <div class="orbit-ring orbit-inner"></div>
+        <div class="eclipse-corona"></div>
+      </div>
+
+      <main class="menu-card">
+        <div class="crest-container">
+          <img src="assets/images/eclipse-crest.svg" alt="Eclipse Chronograph Emblem" class="crest-emblem">
+        </div>
+
+        <header class="menu-header">
+          <span class="game-badge">G1116 &bull; OBSERVATORY PHYSICS PUZZLE</span>
+          <h1 id="main-title" class="game-title">ECLIPSE CHRONOGRAPH</h1>
+          <p class="game-subtitle">Synchronize the Shadows. Preserve the Light.</p>
+        </header>
+
+        <nav class="menu-nav" aria-label="Main Menu">
+          <button id="btn-play" class="btn btn-primary" type="button">Play</button>
+          <button id="btn-level-select" class="btn btn-secondary" type="button">Level Selection</button>
+          <button id="btn-how-to-play" class="btn btn-secondary" type="button">How to Play</button>
+          <button id="btn-sound-toggle" class="btn btn-utility" type="button" aria-pressed="true">Sound: On</button>
+        </nav>
+
+        <footer class="menu-footer">
+          <span>2 Levels</span>
+          <span>&bull;</span>
+          <span>Drag Relay Dials</span>
+          <span>&bull;</span>
+          <span>Balance the Crystal</span>
+        </footer>
+      </main>
+    </section>
+
+  </div>
+</body>
+</html>
