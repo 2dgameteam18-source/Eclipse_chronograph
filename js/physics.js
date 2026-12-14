@@ -167,6 +167,165 @@ window.EclipsePhysics = (() => {
       this.fallVx = Math.cos(this.angle) * this.crystalVel + Math.sign(this.angle || 1) * 45;
       this.fallVy = Math.sin(this.angle) * this.crystalVel - 35;
     }
+
+    render(ctx) {
+      const floorY = this.height * 0.9;
+
+      ctx.save();
+
+      // Central observatory fulcrum pillar
+      const pedGrad = ctx.createLinearGradient(this.cx - 24, this.cy, this.cx + 24, floorY);
+      pedGrad.addColorStop(0, "#3C2978");
+      pedGrad.addColorStop(1, "#12163D");
+      ctx.fillStyle = pedGrad;
+      ctx.beginPath();
+      ctx.moveTo(this.cx - 12, this.cy);
+      ctx.lineTo(this.cx + 12, this.cy);
+      ctx.lineTo(this.cx + 34, floorY);
+      ctx.lineTo(this.cx - 34, floorY);
+      ctx.closePath();
+      ctx.fill();
+      ctx.strokeStyle = "rgba(255, 209, 102, 0.52)";
+      ctx.lineWidth = 1.6;
+      ctx.stroke();
+
+      // Tilting beam bar
+      ctx.save();
+      ctx.translate(this.cx, this.cy);
+      ctx.rotate(this.angle);
+
+      const h = 13;
+      const beamGrad = ctx.createLinearGradient(0, -h / 2, 0, h / 2);
+      beamGrad.addColorStop(0, "#FFE8A8");
+      beamGrad.addColorStop(0.5, "#FFD166");
+      beamGrad.addColorStop(1, "#A86C18");
+
+      ctx.fillStyle = beamGrad;
+      ctx.strokeStyle = this.inWarning ? "#FF4D5A" : "#FFF2C8";
+      ctx.lineWidth = this.inWarning ? 2 : 1.2;
+
+      ctx.beginPath();
+      ctx.moveTo(-this.halfLength + 8, -h / 2);
+      ctx.lineTo(this.halfLength - 8, -h / 2);
+      ctx.lineTo(this.halfLength, 0);
+      ctx.lineTo(this.halfLength - 8, h / 2);
+      ctx.lineTo(-this.halfLength + 8, h / 2);
+      ctx.lineTo(-this.halfLength, 0);
+      ctx.closePath();
+      ctx.fill();
+      ctx.stroke();
+
+      // Safe center zone markers
+      const safeHalf = this.halfLength * 0.58;
+      ctx.fillStyle = "rgba(77, 245, 163, 0.45)";
+      ctx.fillRect(-safeHalf, -h / 2 - 2, safeHalf * 2, 2.5);
+
+      // Edge danger markers
+      ctx.fillStyle = "rgba(255, 77, 90, 0.72)";
+      ctx.fillRect(-this.halfLength + 10, -h / 2 - 2, this.halfLength * 0.25, 2.5);
+      ctx.fillRect(this.halfLength - 10 - this.halfLength * 0.25, -h / 2 - 2, this.halfLength * 0.25, 2.5);
+
+      // Draggable counterweight handles at ends
+      [-this.halfLength + 8, this.halfLength - 8].forEach((endX) => {
+        ctx.fillStyle = "#5B2D9E";
+        ctx.strokeStyle = "#FFD166";
+        ctx.lineWidth = 2;
+        ctx.beginPath();
+        ctx.arc(endX, 0, 8.5, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.stroke();
+      });
+
+      ctx.restore();
+
+      // Pivot axle cap
+      ctx.fillStyle = "#FFD166";
+      ctx.beginPath();
+      ctx.arc(this.cx, this.cy, 7.5, 0, Math.PI * 2);
+      ctx.fill();
+
+      // Fragile Crystal Payload
+      this._renderCrystal(ctx);
+
+      ctx.restore();
+    }
+
+    _renderCrystal(ctx) {
+      const x = this.crystalWorldX;
+      const y = this.crystalWorldY;
+      const rot = this.isAttached ? this.angle * 0.5 : this.fallRot;
+
+      ctx.save();
+      ctx.translate(x, y);
+      ctx.rotate(rot);
+
+      // Aura (turns crimson-pulsing when approaching edge)
+      const pulse = 0.5 + 0.5 * Math.sin(this._pulseTime * 8);
+      const aura = ctx.createRadialGradient(0, 0, 3, 0, 0, 34 + pulse * 6);
+      if (this.inWarning || !this.isAttached) {
+        aura.addColorStop(0, "rgba(255, 77, 90, 0.75)");
+        aura.addColorStop(0.55, "rgba(255, 181, 46, 0.25)");
+        aura.addColorStop(1, "rgba(255, 77, 90, 0)");
+      } else {
+        aura.addColorStop(0, "rgba(85, 223, 255, 0.65)");
+        aura.addColorStop(0.55, "rgba(91, 45, 158, 0.2)");
+        aura.addColorStop(1, "rgba(85, 223, 255, 0)");
+      }
+      ctx.fillStyle = aura;
+      ctx.beginPath();
+      ctx.arc(0, 0, 38, 0, Math.PI * 2);
+      ctx.fill();
+
+      // Faceted diamond crystal
+      const top = { x: 0, y: -21 };
+      const right = { x: 13, y: 0 };
+      const bottom = { x: 0, y: 19 };
+      const left = { x: -13, y: 0 };
+
+      ctx.fillStyle = "#BDF5FF";
+      ctx.beginPath();
+      ctx.moveTo(top.x, top.y);
+      ctx.lineTo(left.x, left.y);
+      ctx.lineTo(0, 0);
+      ctx.closePath();
+      ctx.fill();
+
+      ctx.fillStyle = "#55DFFF";
+      ctx.beginPath();
+      ctx.moveTo(top.x, top.y);
+      ctx.lineTo(right.x, right.y);
+      ctx.lineTo(0, 0);
+      ctx.closePath();
+      ctx.fill();
+
+      ctx.fillStyle = "#229ED9";
+      ctx.beginPath();
+      ctx.moveTo(left.x, left.y);
+      ctx.lineTo(bottom.x, bottom.y);
+      ctx.lineTo(0, 0);
+      ctx.closePath();
+      ctx.fill();
+
+      ctx.fillStyle = "#1060A0";
+      ctx.beginPath();
+      ctx.moveTo(right.x, right.y);
+      ctx.lineTo(bottom.x, bottom.y);
+      ctx.lineTo(0, 0);
+      ctx.closePath();
+      ctx.fill();
+
+      ctx.strokeStyle = this.inWarning ? "#FF8E97" : "#FFFFFF";
+      ctx.lineWidth = 1.4;
+      ctx.beginPath();
+      ctx.moveTo(top.x, top.y);
+      ctx.lineTo(right.x, right.y);
+      ctx.lineTo(bottom.x, bottom.y);
+      ctx.lineTo(left.x, left.y);
+      ctx.closePath();
+      ctx.stroke();
+
+      ctx.restore();
+    }
   }
 
   return {
