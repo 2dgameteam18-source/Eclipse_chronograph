@@ -428,3 +428,102 @@ body {
   margin-top: auto;
 }
 
+/* ==========================================================================
+   Instructions Screen
+   ========================================================================== */
+
+.instructions-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 14px;
+  text-align: left;
+  margin: 14px 0 20px;
+}
+
+.guide-card {
+  padding: 15px 17px;
+  border-radius: 12px;
+  background: rgba(15, 20, 54, 0.82);
+  border: 1px solid rgba(91, 45, 158, 0.48);
+}
+
+.guide-card h3 {
+  font-family: var(--font-display);
+  font-size: 0.96rem;
+  color: var(--sunlight-gold);
+  margin-bottom: 8px;
+}
+
+.guide-card p {
+  font-size: 0.85rem;
+  line-height: 1.55;
+  color: var(--text-muted);
+}
+
+.legend-dot {
+  display: inline-block;
+  width: 9px;
+  height: 9px;
+  border-radius: 50%;
+  margin: 0 3px 0 8px;
+}
+
+.legend-dot:first-of-type {
+  margin-left: 0;
+}
+
+.dot-green { background: var(--sync-green); box-shadow: 0 0 6px var(--sync-green); }
+.dot-yellow { background: var(--sync-yellow); box-shadow: 0 0 6px var(--sync-yellow); }
+.dot-red { background: var(--sync-red); box-shadow: 0 0 6px var(--sync-red); }
+
+.shadow-tag {
+  display: inline-block;
+  padding: 1px 8px;
+  border-radius: 999px;
+  font-size: 0.72rem;
+  font-weight: 700;
+  margin-top: 5px;
+  margin-right: 4px;
+}
+
+.tag-umbra {
+  background: rgba(255, 77, 90, 0.2);
+  color: #FFA0A8;
+  border: 1px solid rgba(255, 77, 90, 0.55);
+}
+
+.tag-penumbra {
+  background: rgba(91, 45, 158, 0.38);
+  color: #D9C2FF;
+  border: 1px solid rgba(155, 109, 255, 0.55);
+}
+
+.controls-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 0.8rem;
+}
+
+.controls-table th,
+.controls-table td {
+  padding: 5px 6px;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+  color: var(--text-muted);
+}
+
+.controls-table th {
+  color: var(--sunlight-gold);
+  font-weight: 700;
+}
+
+kbd {
+  display: inline-block;
+  padding: 1px 6px;
+  border-radius: 5px;
+  font-family: var(--font-mono);
+  font-size: 0.74rem;
+  color: var(--sunlight-gold);
+  background: rgba(255, 255, 255, 0.08);
+  border: 1px solid rgba(255, 209, 102, 0.36);
+}
+
