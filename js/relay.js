@@ -180,6 +180,89 @@ window.EclipseRelay = (() => {
       if (this.lockedCountTotal === 0) return 100;
       return Math.round((this.totalAccuracySum / this.lockedCountTotal) * 100);
     }
+
+    update(dt, shadowSystem) {
+      this.beatTriggeredThisFrame = false;
+      this.justSyncedEvents = [];
+
+      // Advance Master Clock beat
+      const prevPhase = this.masterPhase;
+      this.masterPhase = (this.masterPhase + dt / this.beatDuration) % 1;
+      if (this.masterPhase < prevPhase) {
+        this.beatCount += 1;
+        this.beatPulse = 1;
+        this.beatTriggeredThisFrame = true;
+      } else {
+        this.beatPulse = Math.max(0, this.beatPulse - dt * 2.8);
+      }
+
+      if (this.activationFlash > 0) {
+        this.activationFlash = Math.max(0, this.activationFlash - dt * 1.4);
+      }
+
+      const penumbraDrift = this.config.shadow.penumbraDriftRate || 0.045;
+
+      this.relays.forEach((relay) => {
+        const prevPulse = relay.pulsePhase;
+        relay.shadowState = shadowSystem ? shadowSystem.getShadowAtPoint(relay.x, relay.y) : "clear";
+        relay.blockedByUmbra = !relay.synchronized && relay.shadowState === "umbra";
+
+        // Penumbra causes gradual timing drift on unlocked relays
+        if (!relay.synchronized && relay.shadowState === "penumbra") {
+          const driftDir = relay.index % 2 === 0 ? 1 : -1;
+          relay.staggerOffset = wrapSigned(relay.staggerOffset + driftDir * penumbraDrift * dt);
+        }
+
+        // Compute pulse phase and flash when crossing 12 o'clock
+        relay.phaseError = wrapSigned(relay.staggerOffset + relay.dialOffset);
+        relay.pulsePhase = ((this.masterPhase * relay.cadence + relay.phaseError) % 1 + 1) % 1;
+        if (relay.pulsePhase < prevPulse) {
+          relay.pulseFlash = 1;
+        } else {
+          relay.pulseFlash = Math.max(0, relay.pulseFlash - dt * 3.0);
+        }
+
+        if (relay.synchronized) {
+          relay.statusColor = "green";
+          return;
+        }
+
+        if (relay.blockedByUmbra) {
+          relay.statusColor = "red";
+          relay.resonance = Math.max(0, relay.resonance - relay.drainRate * 1.8 * dt);
+          return;
+        }
+
+        const absErr = Math.abs(relay.phaseError);
+        const speedMult = relay.shadowState === "penumbra" ? 0.52 : 1.0;
+
+        if (absErr <= relay.greenTolerance) {
+          relay.statusColor = "green";
+          relay.resonance = Math.min(1, relay.resonance + relay.chargeRate * speedMult * dt);
+          if (relay.resonance >= 1) {
+            relay.synchronized = true;
+            const acc = Math.max(0.75, 1 - (absErr / relay.greenTolerance) * 0.25);
+            relay.syncAccuracy = acc;
+            this.totalAccuracySum += acc;
+            this.lockedCountTotal += 1;
+            this.justSyncedEvents.push({
+              id: relay.id,
+              x: relay.x,
+              y: relay.y,
+              accuracy: acc
+            });
+          }
+        } else if (absErr <= relay.yellowTolerance) {
+          relay.statusColor = "yellow";
+          relay.resonance = Math.min(0.65, relay.resonance + relay.chargeRate * 0.14 * speedMult * dt);
+        } else {
+          relay.statusColor = "red";
+          relay.resonance = Math.max(0, relay.resonance - relay.drainRate * dt);
+        }
+      });
+
+      this.mechanismReady = this.areAllSynchronized();
+    }
   }
 
   return {
