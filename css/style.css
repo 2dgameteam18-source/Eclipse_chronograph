@@ -831,3 +831,120 @@ kbd {
   text-align: center;
 }
 
+/* ==========================================================================
+   Modals (Pause, Game Over, Victory)
+   ========================================================================== */
+
+.modal-actions {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 12px;
+  margin-top: 18px;
+}
+
+.stats-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 10px;
+  margin: 14px 0;
+}
+
+.stat-box {
+  padding: 11px 10px;
+  border-radius: 10px;
+  background: rgba(15, 20, 54, 0.85);
+  border: 1px solid rgba(255, 209, 102, 0.24);
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.stat-box strong {
+  font-family: var(--font-mono);
+  font-size: 1.04rem;
+  color: var(--sunlight-gold);
+}
+
+.highlight-score {
+  border-color: var(--sunlight-gold);
+  box-shadow: 0 0 18px rgba(255, 209, 102, 0.22);
+}
+
+.gameover-panel {
+  border-color: rgba(255, 77, 90, 0.65);
+  box-shadow: 0 24px 80px rgba(0, 0, 0, 0.85), 0 0 42px rgba(255, 77, 90, 0.24);
+}
+
+.gameover-panel .panel-title,
+.gameover-reason {
+  color: #FF8E97;
+}
+
+.victory-panel {
+  border-color: rgba(255, 209, 102, 0.75);
+  box-shadow: 0 24px 80px rgba(0, 0, 0, 0.85), 0 0 55px rgba(255, 181, 46, 0.28);
+}
+
+.victory-celebration {
+  position: relative;
+  width: 68px;
+  height: 68px;
+  margin: 0 auto 12px;
+}
+
+.victory-halo {
+  position: absolute;
+  inset: 0;
+  border-radius: 50%;
+  border: 2px dashed var(--sunlight-gold);
+  animation: spinSlow 8s linear infinite;
+}
+
+.victory-core {
+  position: absolute;
+  inset: 14px;
+  border-radius: 50%;
+  background: radial-gradient(circle, var(--cyan-glow) 0%, var(--sunlight-gold) 65%, transparent 100%);
+  box-shadow: 0 0 24px var(--sunlight-gold);
+  animation: pulseBanner 1.1s ease-in-out infinite alternate;
+}
+
+/* ==========================================================================
+   Animations & Responsive Media Queries
+   ========================================================================== */
+
+@keyframes fadeSlideIn {
+  from { opacity: 0; transform: translateY(8px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+@keyframes spinSlow {
+  from { transform: translate(-50%, -50%) rotate(0deg); }
+  to { transform: translate(-50%, -50%) rotate(360deg); }
+}
+
+@keyframes spinReverse {
+  from { transform: translate(-50%, -50%) rotate(360deg); }
+  to { transform: translate(-50%, -50%) rotate(0deg); }
+}
+
+@keyframes floatGentle {
+  0%, 100% { transform: translateY(0px); }
+  50% { transform: translateY(-6px); }
+}
+
+@keyframes pulseBanner {
+  from { opacity: 0.82; transform: translateX(-50%) scale(0.99); }
+  to { opacity: 1; transform: translateX(-50%) scale(1.02); }
+}
+
+.victory-core {
+  animation: pulseCore 1.1s ease-in-out infinite alternate;
+}
+
+@keyframes pulseCore {
+  from { transform: scale(0.92); opacity: 0.8; }
+  to { transform: scale(1.08); opacity: 1; }
+}
+
